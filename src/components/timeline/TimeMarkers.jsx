@@ -2,15 +2,48 @@ import React from "react";
 import { formatTime } from "../../utils/cooldownCalculations";
 import { calculateLabelLanes } from "../../utils/laneCalculations";
 
+// Color mapping for damage types
+const DAMAGE_TYPE_COLORS = {
+  physical: "#ff8800",
+  magical: "#4488ff",
+  shadow: "#aa44ff",
+  null: "#dc2626",
+};
+
+function getAttackColor(attack) {
+  if (!attack.damageType) {
+    return DAMAGE_TYPE_COLORS.null;
+  }
+  return DAMAGE_TYPE_COLORS[attack.damageType] || "#666";
+}
+
 export default function TimeMarkers({
   timeline,
   timeMarkers,
   pixelsPerSecond,
   labelWidth,
   timelineWidth,
+  attackFilters,
 }) {
+  // Filter attacks based on active filters
+  const filteredAttacks = timeline.attacks.filter((attack) => {
+    if (!attackFilters) return true;
+
+    const attackTypeMatch =
+      !attackFilters.attackTypes ||
+      attackFilters.attackTypes.length === 0 ||
+      attackFilters.attackTypes.includes(attack.attackType);
+
+    const damageTypeMatch =
+      !attackFilters.damageTypes ||
+      attackFilters.damageTypes.length === 0 ||
+      attackFilters.damageTypes.includes(attack.damageType);
+
+    return attackTypeMatch && damageTypeMatch;
+  });
+
   const { items: attacksWithLanes, totalLanes } = calculateLabelLanes(
-    timeline.attacks,
+    filteredAttacks,
     pixelsPerSecond,
     labelWidth
   );
@@ -29,6 +62,7 @@ export default function TimeMarkers({
       {/* Boss attack labels */}
       {attacksWithLanes.map((attack) => {
         const laneTop = 5 + attack.lane * labelHeight;
+        const color = getAttackColor(attack);
 
         // Calculate position, adjusting if it would overflow the right edge
         const idealLeft = attack.time * pixelsPerSecond + labelWidth;
@@ -53,7 +87,7 @@ export default function TimeMarkers({
         return (
           <div
             key={`attack-${attack.id}`}
-            className="absolute bg-red-900 px-2 py-1 rounded text-xs whitespace-nowrap"
+            className="absolute px-2 py-1 rounded text-xs whitespace-nowrap"
             style={{
               left: `${leftPosition}px`,
               top: `${laneTop}px`,
@@ -63,6 +97,8 @@ export default function TimeMarkers({
                 totalLanes === 1
                   ? "16px"
                   : `${Math.max(12, labelHeight - 4)}px`,
+              backgroundColor: color,
+              opacity: 0.9,
             }}
           >
             {attack.name}

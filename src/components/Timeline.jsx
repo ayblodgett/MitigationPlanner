@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useMemo } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Filter } from "lucide-react";
 import { PARTY_SLOTS } from "../data/jobs";
 import { ROW_HEIGHT, PIXELS_PER_SECOND } from "../data/bossTimelines";
 import { useTimelineZoom } from "../hooks/useTimelineZoom";
@@ -39,6 +39,11 @@ export default function Timeline({
   const [hoveredAbility, setHoveredAbility] = useState(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const [minZoom, setMinZoom] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
+  const [attackFilters, setAttackFilters] = useState({
+    attackTypes: [], // Empty = show all
+    damageTypes: [], // Empty = show all
+  });
 
   const timelineWidth = timeline.duration * pixelsPerSecond;
   const labelWidth = 128;
@@ -127,9 +132,41 @@ export default function Timeline({
     [timeline.duration, markerInterval]
   );
 
+  // Filter toggle functions
+  const toggleAttackType = (type) => {
+    setAttackFilters((prev) => {
+      const current = prev.attackTypes;
+      const updated = current.includes(type)
+        ? current.filter((t) => t !== type)
+        : [...current, type];
+      return { ...prev, attackTypes: updated };
+    });
+  };
+
+  const toggleDamageType = (type) => {
+    setAttackFilters((prev) => {
+      const current = prev.damageTypes;
+      const updated = current.includes(type)
+        ? current.filter((t) => t !== type)
+        : [...current, type];
+      return { ...prev, damageTypes: updated };
+    });
+  };
+
+  const resetFilters = () => {
+    setAttackFilters({
+      attackTypes: [],
+      damageTypes: [],
+    });
+  };
+
+  const hasActiveFilters =
+    attackFilters.attackTypes.length > 0 ||
+    attackFilters.damageTypes.length > 0;
+
   return (
     <div className="bg-gray-800 rounded-lg p-4">
-      {/* Timeline title & clear button */}
+      {/* Timeline title, filters & clear button */}
       <div className="flex justify-between items-center mb-3">
         <h2 className="text-xl font-semibold">
           Boss Timeline - {timeline.name}{" "}
@@ -138,14 +175,108 @@ export default function Timeline({
           </span>
         </h2>
 
-        <button
-          onClick={onClearAll}
-          className="flex items-center gap-2 px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-sm"
-        >
-          <RotateCcw size={14} />
-          Clear Timeline
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Filter button */}
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`flex items-center gap-2 px-3 py-1 rounded text-sm transition-colors ${
+              hasActiveFilters
+                ? "bg-blue-600 hover:bg-blue-700"
+                : "bg-gray-700 hover:bg-gray-600"
+            }`}
+          >
+            <Filter size={14} />
+            Filter Attacks
+            {hasActiveFilters && (
+              <span className="text-xs bg-blue-800 px-1.5 py-0.5 rounded">
+                {attackFilters.attackTypes.length +
+                  attackFilters.damageTypes.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={onClearAll}
+            className="flex items-center gap-2 px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-sm"
+          >
+            <RotateCcw size={14} />
+            Clear Timeline
+          </button>
+        </div>
       </div>
+
+      {/* Filter panel */}
+      {showFilters && (
+        <div className="bg-gray-700 rounded-lg p-4 mb-4">
+          <div className="grid grid-cols-2 gap-6">
+            {/* Attack Type Filters */}
+            <div>
+              <h3 className="text-sm font-semibold mb-2 text-gray-300">
+                Attack Type
+              </h3>
+              <div className="flex flex-col gap-2">
+                {["tankbuster", "raidwide", "nondamaging"].map((type) => (
+                  <label
+                    key={type}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={attackFilters.attackTypes.includes(type)}
+                      onChange={() => toggleAttackType(type)}
+                      className="w-4 h-4 cursor-pointer"
+                    />
+                    <span className="text-sm capitalize">
+                      {type === "nondamaging" ? "Non-Damaging" : type}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Damage Type Filters */}
+            <div>
+              <h3 className="text-sm font-semibold mb-2 text-gray-300">
+                Damage Type
+              </h3>
+              <div className="flex flex-col gap-2">
+                {[
+                  { id: "physical", label: "Physical", color: "#ff8800" },
+                  { id: "magical", label: "Magical", color: "#4488ff" },
+                  { id: "shadow", label: "Shadow", color: "#aa44ff" },
+                ].map((type) => (
+                  <label
+                    key={type.id}
+                    className="flex items-center gap-2 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={attackFilters.damageTypes.includes(type.id)}
+                      onChange={() => toggleDamageType(type.id)}
+                      className="w-4 h-4 cursor-pointer"
+                    />
+                    <div
+                      className="w-3 h-3 rounded-sm"
+                      style={{ backgroundColor: type.color }}
+                    />
+                    <span className="text-sm">{type.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Reset button */}
+          {hasActiveFilters && (
+            <button
+              onClick={resetFilters}
+              className="mt-3 text-sm text-gray-400 hover:text-white transition-colors"
+            >
+              Reset Filters
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="relative" ref={timelineWrapperRef}>
         <div
@@ -172,6 +303,7 @@ export default function Timeline({
             pixelsPerSecond={pixelsPerSecond}
             labelWidth={labelWidth}
             timelineWidth={timelineWidth}
+            attackFilters={attackFilters}
           />
 
           {/* Timeline rows */}
@@ -217,17 +349,46 @@ export default function Timeline({
                       />
 
                       {/* Boss attack vertical lines */}
-                      {timeline.attacks.map((attack, idx) => (
-                        <div
-                          key={idx}
-                          className="absolute w-1 bg-red-500 opacity-30"
-                          style={{
-                            left: `${attack.time * pixelsPerSecond}px`,
-                            top: 0,
-                            height: "100%",
-                          }}
-                        />
-                      ))}
+                      {timeline.attacks
+                        .filter((attack) => {
+                          const attackTypeMatch =
+                            attackFilters.attackTypes.length === 0 ||
+                            attackFilters.attackTypes.includes(
+                              attack.attackType
+                            );
+
+                          const damageTypeMatch =
+                            attackFilters.damageTypes.length === 0 ||
+                            attackFilters.damageTypes.includes(
+                              attack.damageType
+                            );
+
+                          return attackTypeMatch && damageTypeMatch;
+                        })
+                        .map((attack, idx) => {
+                          const color = !attack.damageType
+                            ? "#dc2626" // Red for non-damaging
+                            : attack.damageType === "physical"
+                            ? "#ff8800"
+                            : attack.damageType === "magical"
+                            ? "#4488ff"
+                            : attack.damageType === "shadow"
+                            ? "#aa44ff"
+                            : "#dc2626";
+
+                          return (
+                            <div
+                              key={idx}
+                              className="absolute w-1 opacity-30"
+                              style={{
+                                left: `${attack.time * pixelsPerSecond}px`,
+                                top: 0,
+                                height: "100%",
+                                backgroundColor: color,
+                              }}
+                            />
+                          );
+                        })}
 
                       {/* Click and drag preview */}
                       <DragPreview
