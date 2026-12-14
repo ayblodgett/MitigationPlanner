@@ -12,7 +12,7 @@ local-first (IndexedDB), no backend.
 
 ```sh
 npm run dev           # Vite dev server: http://localhost:5173/MitigationPlanner/
-npm run check         # typecheck + lint + unit tests — run before saying work is done
+npm run check         # typecheck + lint + format check + unit tests — run before saying work is done
 npm run e2e           # Playwright against a production build
 npm run format        # Prettier
 npm run test:watch    # Vitest watch mode
@@ -50,6 +50,33 @@ legacy/v1/       The old JS app. Reference only, for porting data and icons. Nev
 - Cooldown/charge logic gets property tests (fast-check) as well as examples.
 - Interaction work (drag, zoom, keyboard) gets a Playwright spec in `e2e/`.
 - **Tests and CI never call the FFLogs API.** Use recorded JSON fixtures.
+
+## Git workflow
+
+Full reasoning: [ADR 0003](docs/adr/0003-git-workflow.md). `main` is the project's documented work record.
+
+- **Claude never commits, pushes, merges or opens PRs in this repo.** The maintainer does. When work is
+  ready, give the commands (branch, `git add`, commit message, `gh pr create`) and a filled-in PR description.
+- **Branch from `main`** for every change: `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>`.
+  No long-lived branches. Check the current branch before editing; don't put unrelated work on one branch.
+- **One PR = one complete change** that stands alone: no dependence on unmerged branches, nothing half-wired.
+  Split big phases into several PRs that each pass CI. Until Phase 7, v2 need not be user-facing, but it
+  must never break the build, tests or docs.
+- **PR descriptions use [.github/pull_request_template.md](.github/pull_request_template.md):** What changed /
+  Why / How it was tested. Fill in real test evidence (commands run, new tests, manual steps), not placeholders.
+  PR titles are short imperative sentences ("Add cooldown engine with charge support"); they become the commit title on `main`.
+- **Squash merge only.** A ruleset on `main` requires signed commits; GitHub signs the squash commit. Don't
+  suggest a merge commit or rebase merge.
+- **Before calling work ready:** `npm run check` and `npm run e2e` pass, and docs touched by the change
+  (data-model.md, ADRs, this file, the status line below) are updated in the same PR.
+
+## Status
+
+Phase 0 done except the FFLogs spike (waiting on the maintainer's FFLogs API client) and splitting issue #1.
+Next: Phase 1, domain core. Update this line in the PR that finishes a phase.
+
+A Stop hook (`.claude/hooks/check-on-stop.sh`) runs typecheck + unit tests when a session ends and blocks
+the stop if they fail. Fix the failure rather than working around the hook.
 
 ## FFLogs
 

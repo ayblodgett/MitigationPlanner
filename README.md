@@ -8,7 +8,7 @@ The current version is live [here](https://ayblodgett.github.io/MitigationPlanne
 
 ## v2 rebuild (in progress)
 
-This branch is a ground-up rebuild in TypeScript. The plan is in
+This is a ground-up rebuild in TypeScript. The live site still serves v1 until v2 reaches parity. The plan is in
 [docs/rebuild-plan.md](docs/rebuild-plan.md); v1's code is tagged `v1-final` and kept under
 `legacy/v1/` for porting until Phase 1 is done.
 

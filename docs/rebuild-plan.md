@@ -17,7 +17,7 @@ v1 (Nov–Dec 2025, about 4.7k LOC, React 19 + Vite + Tailwind, plain JS) shows 
 | Swapping a job leaves orphan abilities                                                                                                                                                                                                               | Placements keyed by slot, not by player + ability                                                         | Party-change command removes invalid placements (undoable)                                          |
 | 1.3k-line hand-typed boss file mid-migration (`type` → `attackType`/`damageType`)                                                                                                                                                                    | Encounters are code, not data                                                                             | Zod-validated JSON encounters + in-app editor                                                       |
 
-**Outcome:** a typed, tested, local-first v2 on a `rebuild` branch that reaches v1 parity, then adds a mitigation summary with damage estimates (replacing the manual spreadsheet workflow), an encounter editor, share links, and FFLogs import for boss timelines and damage/shield calibration. Plans are designed as a command-driven document so that a backend (accounts, Discord, FFLogs) and real-time collaboration (Yjs) can be added later without a rewrite.
+**Outcome:** a typed, tested, local-first v2, built on `main` one feature PR at a time ([ADR 0003](adr/0003-git-workflow.md)), that reaches v1 parity, then adds a mitigation summary with damage estimates (replacing the manual spreadsheet workflow), an encounter editor, share links, and FFLogs import for boss timelines and damage/shield calibration. Plans are designed as a command-driven document so that a backend (accounts, Discord, FFLogs) and real-time collaboration (Yjs) can be added later without a rewrite.
 
 ---
 
@@ -196,7 +196,7 @@ Goal: remove the grunt work of hand-typing boss timelines and copying damage and
 ### Phase 7 — Ship v2
 
 - Accessibility pass: contrast-checked palette, focus rings, colour-blind-safe damage-type colours + icons, screen-reader labels on bars.
-- Play through every shipped encounter against the v1 deploy; merge `rebuild` → `main`; deploy to the same Pages URL; keep v1 reachable at `/v1/` for a transition period.
+- Play through every shipped encounter against the v1 deploy; switch the GitHub Pages deploy from the frozen v1 `gh-pages` branch to a CI deploy from `main` (same URL); keep v1 reachable at `/v1/` for a transition period.
 
 ### Later (designed for, not built)
 

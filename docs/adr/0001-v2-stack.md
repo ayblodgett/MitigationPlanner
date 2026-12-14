@@ -7,7 +7,7 @@
 
 v1 (React + plain JS, Nov–Dec 2025) stalled under drag-and-drop bugs, rule logic duplicated across
 components, denormalized saved plans and untested cooldown maths. Full reasoning is in
-[../rebuild-plan.md](../rebuild-plan.md). v2 is rebuilt on the `rebuild` branch; v1 is tagged `v1-final`.
+[../rebuild-plan.md](../rebuild-plan.md). v2 is built on `main` through feature-branch PRs ([ADR 0003](0003-git-workflow.md)); v1 is tagged `v1-final`.
 
 ## Decision
 
