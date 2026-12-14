@@ -1,0 +1,5 @@
+# Keep LF everywhere (Prettier expects it; bash hook scripts break on CRLF).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
